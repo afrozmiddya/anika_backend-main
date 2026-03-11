@@ -1,53 +1,40 @@
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const helmet = require("helmet");
+const morgan = require("morgan");
+require("dotenv").config();
+
+// Routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes");
-const { createAdmin } = require("./controllers/authController");  
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
-const morgan = require("morgan");
-const helmet = require("helmet");
-require("dotenv").config();   
 
-
-require("dotenv").config();
+// Controller
+const { createAdmin } = require("./controllers/authController");
 
 const app = express();
 
+/* ------------------- Middleware ------------------- */
+
 app.use(helmet());
 app.use(morgan("dev"));
-
-
 app.use(express.json());
 
+// Simple CORS (avoid issues during deployment)
+app.use(cors());
 
-// app.use(cors({
-//   origin:["https://anika-frontend-gold.vercel.app","http://localhost:5173"],
-//   methods: ['GET', 'POST', 'PUT', 'DELETE'],
-//     credentials:true
-// }));
-app.use(cors({
-  origin: function(origin, callback) {
-    const allowedOrigins = [
-      "http://localhost:5173",
-      "https://anikafrontend.netlify.app"
-    ];
+/* ------------------- Routes ------------------- */
 
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
-    }
-  },
-  credentials: true
-}));
-
+app.get("/", (req, res) => {
+  res.send("Anika Enterprises API Running");
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -59,24 +46,19 @@ app.use("/api/expenses", expenseRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
-
-
-
-app.get("/", (req, res) => {
-  res.send("Anika Enterprises API Running");
-});
-
-const PORT = process.env.PORT || 5000;
+/* ------------------- MongoDB Connection ------------------- */
 
 mongoose
   .connect(process.env.MONGO_URL)
   .then(async () => {
-    console.log("Connected to MongoDB");
+    console.log("MongoDB connected");
 
-    
+    // Create admin if not exists
     await createAdmin();
 
-    app.listen(PORT, () => {
+    const PORT = process.env.PORT;
+
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server running on port ${PORT}`);
     });
   })
