@@ -36,7 +36,7 @@ app.use(cors({
   origin: function(origin, callback) {
     const allowedOrigins = [
       "http://localhost:5173",
-      "https://anikaenterprise.in"
+      "https://anikafrontend.netlify.app"
     ];
 
     if (!origin || allowedOrigins.indexOf(origin) !== -1) {
